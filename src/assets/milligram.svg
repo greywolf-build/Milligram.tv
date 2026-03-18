@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg width="800px" height="200px" viewBox="0 0 800 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="#FFF5B0"/>
+      <stop offset="30%"  stop-color="#F5DC6A"/>
+      <stop offset="70%"  stop-color="#D4AE28"/>
+      <stop offset="100%" stop-color="#9A7400"/>
+    </linearGradient>
+  </defs>
+
+  <text x="400" y="100"
+    text-anchor="middle"
+    dominant-baseline="central"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="96"
+    font-weight="bold"
+    font-style="italic"
+    fill="url(#goldGrad)"
+    letter-spacing="3">Milligram</text>
+
+  <line x1="80" y1="130" x2="720" y2="130" stroke="#B89010" stroke-width="1.2" opacity="0.7"/>
+
+  <text x="400" y="165"
+    text-anchor="middle"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="22"
+    font-style="italic"
+    fill="#9A7400"
+    letter-spacing="5">Trade Gold. Anytime.</text>
+
+</svg>

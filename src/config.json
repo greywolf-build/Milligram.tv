@@ -1,0 +1,55 @@
+{
+  "11155111": {
+    "exchange": {
+      "address": "0xA74cF57bd4f6b5568A775eCec53B6Ab0D948891B"
+    },
+    "goldVault": {
+      "address": "0x231b88BA9355b47369d2566ed0374181E5f99751"
+    },
+    "PAXG": {
+      "address": "0xAdc20E0eC5FaD29cDba17CB7eBbE3506E8c5b21b"
+    },
+    "MG": {
+      "address": "0xBA972769D9E9481a69c29f607aEfd3CF31C64f52"
+    },
+    "MGTV": {
+      "address": "0xF21bbC12EC8A0412784Cb180023BcD6ddC0D98bE"
+    },
+    "USDT": {
+      "address": "0x1cd91a98813100FcF04B8c7E62Aa11A5E0a0C882"
+    },
+    "ETH": {
+      "address": "0x0000000000000000000000000000000000000000"
+    },
+    "uniswapRouter": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    "WETH": "0x7b79995e5f793A07Bc00c21412e50Ecae098E7f9",
+    "explorerURL": "https://sepolia.etherscan.io/"
+  },
+
+  "1": {
+    "exchange": {
+      "address": ""
+    },
+    "goldVault": {
+      "address": ""
+    },
+    "PAXG": {
+      "address": "0x45804880De22913dAFE09f4980848ECE6EcbAf78"
+    },
+    "MG": {
+      "address": ""
+    },
+    "MGTV": {
+      "address": ""
+    },
+    "USDT": {
+      "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+    },
+    "ETH": {
+      "address": "0x0000000000000000000000000000000000000000"
+    },
+    "uniswapRouter": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    "WETH": "0xC02aaA39b223FE8D0A0e5d4e7A6B57f3e72Eb8de",
+    "explorerURL": "https://etherscan.io/"
+  }
+}
