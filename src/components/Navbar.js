@@ -17,16 +17,16 @@ const Navbar = ({ onMenuClick, activePage, onPageChange }) => {
     <header className='header'>
       <nav className='navbar'>
         <div className='navbar__left'>
+          <img src={milligramLogo} className="navbar__logo" alt="milligram.tv logo" />
+        </div>
+
+        <div className='navbar__center'>
           <button className={`navbar__nav-link${activePage === 'dex' ? ' navbar__nav-link--active' : ''}`} onClick={() => onPageChange('dex')}>DEX</button>
           <button className={`navbar__nav-link${activePage === 'instructions' ? ' navbar__nav-link--active' : ''}`} onClick={() => onPageChange('instructions')}>Instructions</button>
           <button className={`navbar__nav-link${activePage === 'docs' ? ' navbar__nav-link--active' : ''}`} onClick={() => onPageChange('docs')}>Docs</button>
           <button className={`navbar__nav-link${activePage === 'about' ? ' navbar__nav-link--active' : ''}`} onClick={() => onPageChange('about')}>About</button>
           <button className={`navbar__nav-link${activePage === 'contact' ? ' navbar__nav-link--active' : ''}`} onClick={() => onPageChange('contact')}>Contact</button>
           <button className={`navbar__nav-link${activePage === 'whitepaper' ? ' navbar__nav-link--active' : ''}`} onClick={() => onPageChange('whitepaper')}>Whitepaper</button>
-        </div>
-
-        <div className='navbar__center'>
-          <img src={milligramLogo} className="navbar__logo" alt="milligram.tv logo" />
         </div>
 
         <div className='navbar__right'>

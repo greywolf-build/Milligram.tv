@@ -49,7 +49,7 @@ const GoldModel = () => {
 
   return (
     <group ref={meshRef}>
-      <primitive object={scene} scale={1.6} position={[0, 0, 0]} />
+      <primitive object={scene} scale={3.2} position={[0, 0, 0]} />
     </group>
   )
 }
