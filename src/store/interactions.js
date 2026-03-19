@@ -2,7 +2,6 @@ import { ethers } from 'ethers'
 import TOKEN_ARTIFACT from '../abis/Token.json';
 import EXCHANGE_ARTIFACT from '../abis/Exchange.json';
 import VAULT_ARTIFACT from '../abis/GoldVault.json';
-import UNISWAP_ROUTER_ABI from '../abis/UniswapV2Router.json';
 
 const TOKEN_ABI = TOKEN_ARTIFACT.abi;
 const EXCHANGE_ABI = EXCHANGE_ARTIFACT.abi;

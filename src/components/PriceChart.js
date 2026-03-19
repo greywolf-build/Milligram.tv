@@ -10,7 +10,6 @@ import { options, defaultSeries } from './PriceChart.config';
 
 import { priceChartSelector } from '../store/selectors';
 
-import Banner from './Banner';
 
 const TIMEFRAMES = ['1m', '5m', '1h', '1D']
 
