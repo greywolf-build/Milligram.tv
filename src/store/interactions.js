@@ -350,82 +350,97 @@ export const mintMG = async (provider, vault, paxgToken, mgtvToken, paxgAmount, 
 }
 
 // ------------------------------------------------------------------------------
-// UNISWAP SWAP INTERACTIONS
+// SWAP via PARASWAP (aggregates Uniswap V2/V3 + other DEX liquidity)
 
-export const loadUniswapRouter = (provider, address) => {
-  return new ethers.Contract(address, UNISWAP_ROUTER_ABI, provider)
+const PARASWAP_API = 'https://apiv5.paraswap.io'
+const PARASWAP_ETH = '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+
+export const getSwapQuote = async (tokenIn, tokenOut, amountIn, srcDecimals, destDecimals, network = 1) => {
+  const src = tokenIn === ethers.constants.AddressZero ? PARASWAP_ETH : tokenIn
+  const dest = tokenOut === ethers.constants.AddressZero ? PARASWAP_ETH : tokenOut
+
+  const params = new URLSearchParams({
+    srcToken: src,
+    destToken: dest,
+    amount: amountIn.toString(),
+    srcDecimals: srcDecimals.toString(),
+    destDecimals: destDecimals.toString(),
+    side: 'SELL',
+    network: network.toString()
+  })
+
+  const res = await fetch(`${PARASWAP_API}/prices?${params}`)
+  const data = await res.json()
+
+  if (!res.ok || data.error) {
+    throw new Error(data.error || 'Failed to get quote')
+  }
+
+  return data.priceRoute
 }
 
-export const getUniswapQuote = async (router, amountIn, path) => {
-  const amounts = await router.getAmountsOut(amountIn, path)
-  return amounts[amounts.length - 1]
-}
-
-export const executeUniswapSwap = async (provider, router, tokenIn, tokenOut, amountIn, amountOutMin, account, dispatch) => {
+export const executeSwap = async (provider, priceRoute, account, slippage, dispatch) => {
   dispatch({ type: 'SWAP_REQUEST' })
 
   try {
     const signer = await provider.getSigner()
-    const deadline = Math.floor(Date.now() / 1000) + 1200
-    const isETHIn = tokenIn === ethers.constants.AddressZero
-    const isETHOut = tokenOut === ethers.constants.AddressZero
+    const isETHIn = priceRoute.srcToken.toLowerCase() === PARASWAP_ETH.toLowerCase()
 
-    // Build path using WETH for ETH
-    const weth = await router.WETH()
-    const path = []
-    path.push(isETHIn ? weth : tokenIn)
-    // Multi-hop: if neither is ETH/WETH and path tokens aren't already WETH, route via WETH
-    const inAddr = isETHIn ? weth : tokenIn
-    const outAddr = isETHOut ? weth : tokenOut
-    if (inAddr.toLowerCase() !== weth.toLowerCase() && outAddr.toLowerCase() !== weth.toLowerCase()) {
-      path.push(weth)
+    // Approve token if not ETH
+    if (!isETHIn) {
+      const proxy = priceRoute.tokenTransferProxy
+      const tokenContract = new ethers.Contract(priceRoute.srcToken, [
+        'function approve(address spender, uint256 amount) returns (bool)',
+        'function allowance(address owner, address spender) view returns (uint256)'
+      ], provider)
+
+      const needed = ethers.BigNumber.from(priceRoute.srcAmount)
+      const current = await tokenContract.allowance(account, proxy)
+      if (current.lt(needed)) {
+        if (current.gt(0)) {
+          const resetTx = await tokenContract.connect(signer).approve(proxy, 0)
+          await resetTx.wait()
+        }
+        const approveTx = await tokenContract.connect(signer).approve(proxy, ethers.constants.MaxUint256)
+        await approveTx.wait()
+      }
     }
-    path.push(isETHOut ? weth : tokenOut)
 
-    let transaction
+    // Build transaction via Paraswap
+    const txRes = await fetch(`${PARASWAP_API}/transactions/${priceRoute.network}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        srcToken: priceRoute.srcToken,
+        destToken: priceRoute.destToken,
+        srcAmount: priceRoute.srcAmount,
+        priceRoute,
+        userAddress: account,
+        slippage: Math.floor(slippage * 100),
+        partner: 'milligram'
+      })
+    })
 
-    if (isETHIn) {
-      transaction = await router.connect(signer).swapExactETHForTokens(
-        amountOutMin,
-        path,
-        account,
-        deadline,
-        { value: amountIn }
-      )
-    } else if (isETHOut) {
-      // Approve tokenIn
-      const tokenContract = new ethers.Contract(tokenIn, TOKEN_ABI, provider)
-      const approveTx = await tokenContract.connect(signer).approve(router.address, amountIn)
-      await approveTx.wait()
-
-      transaction = await router.connect(signer).swapExactTokensForETH(
-        amountIn,
-        amountOutMin,
-        path,
-        account,
-        deadline
-      )
-    } else {
-      // Token to token
-      const tokenContract = new ethers.Contract(tokenIn, TOKEN_ABI, provider)
-      const approveTx = await tokenContract.connect(signer).approve(router.address, amountIn)
-      await approveTx.wait()
-
-      transaction = await router.connect(signer).swapExactTokensForTokens(
-        amountIn,
-        amountOutMin,
-        path,
-        account,
-        deadline
-      )
+    const txData = await txRes.json()
+    if (!txRes.ok || txData.error) {
+      throw new Error(txData.error || 'Failed to build swap transaction')
     }
+
+    // Send the transaction
+    const transaction = await signer.sendTransaction({
+      to: txData.to,
+      data: txData.data,
+      value: ethers.BigNumber.from(txData.value || '0'),
+      gasLimit: txData.gas ? ethers.BigNumber.from(txData.gas) : undefined
+    })
 
     const receipt = await transaction.wait()
     dispatch({ type: 'SWAP_SUCCESS', txHash: receipt.transactionHash })
 
   } catch (error) {
     console.error('Swap error:', error)
-    dispatch({ type: 'SWAP_FAIL' })
+    const reason = error?.reason || error?.data?.message || error?.message || 'Swap failed'
+    dispatch({ type: 'SWAP_FAIL', error: reason })
   }
 }
 

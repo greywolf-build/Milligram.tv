@@ -165,13 +165,11 @@ label {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-top: -6em;
 }
 
 .navbar__right {
   display: flex;
   align-items: center;
-  margin-top: 1em;
 }
 
 .navbar__logo {
@@ -204,7 +202,6 @@ label {
   transition: all 250ms ease;
   white-space: nowrap;
   align-self: center;
-  margin-top: 9em;
   margin-left: 0.3em;
   cursor: pointer;
   box-shadow:
@@ -1877,6 +1874,39 @@ table tbody tr:last-child td {
   letter-spacing: 0.02em;
 }
 
+.exchange__footer--center {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.exchange__footer--center span {
+  color: var(--clr-neutral);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.exchange__footer--center a {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--clr-gold);
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: opacity 200ms ease;
+}
+
+.exchange__footer--center a:hover {
+  opacity: 0.8;
+}
+
+.exchange__footer-gw {
+  height: 20px;
+  width: auto;
+}
+
 .exchange__footer--right {
   display: flex;
   align-items: center;
@@ -3515,6 +3545,61 @@ table tbody tr:last-child td {
   background: var(--clr-gold-muted);
 }
 
+/* Contact form */
+.contact-email {
+  color: var(--clr-gold);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+.contact-email:hover {
+  text-decoration: underline;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  margin-top: 0.5em;
+}
+
+.contact-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+}
+
+.contact-form__label {
+  font-family: "Playfair Display", serif;
+  font-size: 0.85rem;
+  color: var(--clr-text-dim);
+  letter-spacing: 0.03em;
+}
+
+.contact-form__input {
+  background: var(--clr-secondary);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  color: var(--clr-neutral);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  padding: 0.7em 0.9em;
+  transition: border-color 200ms ease;
+}
+.contact-form__input::placeholder {
+  color: var(--clr-text-dim);
+  opacity: 0.5;
+}
+.contact-form__input:focus {
+  outline: none;
+  border-color: var(--clr-gold-dark);
+}
+
+.contact-form__textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
 .info-page__link svg {
   color: var(--clr-gold);
 }
@@ -4202,6 +4287,11 @@ table tbody tr:last-child td {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   color: var(--clr-text-dim);
+}
+
+.swap-usd {
+  color: var(--clr-gold) !important;
+  opacity: 0.7;
 }
 
 .swap-balance__max {

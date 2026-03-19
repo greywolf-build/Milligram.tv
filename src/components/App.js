@@ -27,6 +27,7 @@ import DocsPage from './DocsPage'
 import AboutPage from './AboutPage'
 import ContactPage from './ContactPage'
 import WhitepaperPage from './WhitepaperPage'
+import greywolfLogo from '../assets/greywolf.png'
 
 
 function App() {
@@ -195,6 +196,13 @@ function App() {
         <div className='exchange__footer--left'>
           <p>milligram.tv &mdash; Trade Gold. Anytime.</p>
           <small>&copy; 2026 milligram.tv. All rights reserved.</small>
+        </div>
+        <div className='exchange__footer--center'>
+          <span>Made by</span>
+          <a href='https://greywolf.build' target='_blank' rel='noreferrer'>
+            <img src={greywolfLogo} alt="greywolf" className="exchange__footer-gw" />
+            greywolf
+          </a>
         </div>
         <div className='exchange__footer--right'>
           <span>Powered by</span>

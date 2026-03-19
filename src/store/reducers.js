@@ -405,13 +405,16 @@ const DEFAULT_SWAP_STATE = {
 
 export const swap = (state = DEFAULT_SWAP_STATE, action) => {
   switch (action.type) {
+    case 'SWAP_RESET':
+      return DEFAULT_SWAP_STATE
     case 'SWAP_REQUEST':
       return {
         ...state,
         isPending: true,
         isSuccessful: false,
         isError: false,
-        txHash: null
+        txHash: null,
+        errorMessage: null
       }
     case 'SWAP_SUCCESS':
       return {
@@ -427,7 +430,8 @@ export const swap = (state = DEFAULT_SWAP_STATE, action) => {
         isPending: false,
         isSuccessful: false,
         isError: true,
-        txHash: null
+        txHash: null,
+        errorMessage: action.error || 'Swap failed'
       }
     default:
       return state

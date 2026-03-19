@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { ethers } from 'ethers'
 import config from '../config.json'
-import { loadUniswapRouter, getUniswapQuote, executeUniswapSwap } from '../store/interactions'
+import { getSwapQuote, executeSwap } from '../store/interactions'
 
 import ethIcon from '../assets/eth.svg'
 import usdtIcon from '../assets/usdt.svg'
@@ -29,36 +29,20 @@ const SwapPage = () => {
   const [isQuoting, setIsQuoting] = useState(false)
   const [quoteError, setQuoteError] = useState('')
   const [balanceIn, setBalanceIn] = useState('0')
-  const [router, setRouter] = useState(null)
+  const [priceRoute, setPriceRoute] = useState(null)
 
   const debounceRef = useRef(null)
 
-  // Get token address from config
   const getTokenAddress = useCallback((symbol) => {
     if (!chainId || !config[chainId]) return null
     if (symbol === 'ETH') return ethers.constants.AddressZero
     return config[chainId][symbol]?.address || null
   }, [chainId])
 
-  // Get WETH address
-  const getWETH = useCallback(() => {
-    if (!chainId || !config[chainId]) return null
-    return config[chainId].WETH
-  }, [chainId])
-
-  // Get token decimals
   const getDecimals = (symbol) => {
     const t = TOKEN_LIST.find(tk => tk.symbol === symbol)
     return t ? t.decimals : 18
   }
-
-  // Initialize router
-  useEffect(() => {
-    if (provider && chainId && config[chainId]?.uniswapRouter) {
-      const r = loadUniswapRouter(provider, config[chainId].uniswapRouter)
-      setRouter(r)
-    }
-  }, [provider, chainId])
 
   // Load balance for tokenIn
   useEffect(() => {
@@ -87,39 +71,25 @@ const SwapPage = () => {
     loadBalance()
   }, [provider, account, tokenIn, chainId, getTokenAddress, swapState])
 
-  // Build swap path
-  const buildPath = useCallback((symbolIn, symbolOut) => {
-    const weth = getWETH()
-    if (!weth) return null
-
-    const addrIn = symbolIn === 'ETH' ? weth : getTokenAddress(symbolIn)
-    const addrOut = symbolOut === 'ETH' ? weth : getTokenAddress(symbolOut)
-    if (!addrIn || !addrOut) return null
-
-    // If either token is WETH/ETH, direct path
-    if (addrIn.toLowerCase() === weth.toLowerCase() || addrOut.toLowerCase() === weth.toLowerCase()) {
-      return [addrIn, addrOut]
-    }
-    // Otherwise route through WETH
-    return [addrIn, weth, addrOut]
-  }, [getTokenAddress, getWETH])
-
-  // Fetch quote with debounce
+  // Fetch quote via Paraswap API
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
 
-    if (!amountIn || parseFloat(amountIn) <= 0 || !router || tokenIn === tokenOut) {
+    if (!amountIn || parseFloat(amountIn) <= 0 || tokenIn === tokenOut || chainId !== 1) {
       setAmountOut('')
       setQuoteError('')
+      setPriceRoute(null)
       return
     }
 
     debounceRef.current = setTimeout(async () => {
       setIsQuoting(true)
       setQuoteError('')
+      setPriceRoute(null)
       try {
-        const path = buildPath(tokenIn, tokenOut)
-        if (!path) {
+        const addrIn = getTokenAddress(tokenIn)
+        const addrOut = getTokenAddress(tokenOut)
+        if (!addrIn || !addrOut) {
           setQuoteError('Token not configured for this network')
           setAmountOut('')
           setIsQuoting(false)
@@ -127,14 +97,16 @@ const SwapPage = () => {
         }
 
         const decimalsIn = getDecimals(tokenIn)
-        const parsedIn = ethers.utils.parseUnits(amountIn, decimalsIn)
-        const rawOut = await getUniswapQuote(router, parsedIn, path)
         const decimalsOut = getDecimals(tokenOut)
-        setAmountOut(ethers.utils.formatUnits(rawOut, decimalsOut))
+        const parsedIn = ethers.utils.parseUnits(amountIn, decimalsIn)
+
+        const route = await getSwapQuote(addrIn, addrOut, parsedIn, decimalsIn, decimalsOut, chainId)
+        setAmountOut(ethers.utils.formatUnits(route.destAmount, decimalsOut))
+        setPriceRoute(route)
       } catch (e) {
         console.error('Quote error:', e)
         setAmountOut('')
-        setQuoteError('No liquidity for this pair')
+        setQuoteError(e.message || 'No liquidity for this pair')
       }
       setIsQuoting(false)
     }, 500)
@@ -142,7 +114,7 @@ const SwapPage = () => {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current)
     }
-  }, [amountIn, tokenIn, tokenOut, router, buildPath])
+  }, [amountIn, tokenIn, tokenOut, chainId, getTokenAddress])
 
   const handleFlip = () => {
     setTokenIn(tokenOut)
@@ -150,6 +122,8 @@ const SwapPage = () => {
     setAmountIn('')
     setAmountOut('')
     setQuoteError('')
+    setPriceRoute(null)
+    dispatch({ type: 'SWAP_RESET' })
   }
 
   const handleMaxClick = () => {
@@ -157,23 +131,17 @@ const SwapPage = () => {
   }
 
   const handleSwap = async () => {
-    if (!router || !account || !amountIn || parseFloat(amountIn) <= 0) return
+    if (!provider || !account || !priceRoute) return
 
-    const decimalsIn = getDecimals(tokenIn)
-    const parsedIn = ethers.utils.parseUnits(amountIn, decimalsIn)
-
-    // Calculate amountOutMin with slippage
-    const decimalsOut = getDecimals(tokenOut)
-    const parsedOut = ethers.utils.parseUnits(amountOut, decimalsOut)
-    const slippageBps = Math.floor(parseFloat(slippage) * 100) // e.g. 0.5% = 50 bps
-    const amountOutMin = parsedOut.mul(10000 - slippageBps).div(10000)
-
-    const addrIn = getTokenAddress(tokenIn)
-    const addrOut = getTokenAddress(tokenOut)
-
-    await executeUniswapSwap(provider, router, addrIn, addrOut, parsedIn, amountOutMin, account, dispatch)
-    setAmountIn('')
-    setAmountOut('')
+    try {
+      await executeSwap(provider, priceRoute, account, parseFloat(slippage), dispatch)
+      setAmountIn('')
+      setAmountOut('')
+      setPriceRoute(null)
+    } catch (error) {
+      console.error('Swap error:', error)
+      dispatch({ type: 'SWAP_FAIL', error: error.message })
+    }
   }
 
   const getExchangeRate = () => {
@@ -234,6 +202,7 @@ const SwapPage = () => {
                 setTokenIn(e.target.value)
                 setAmountIn('')
                 setAmountOut('')
+                setPriceRoute(null)
               }}
               className="swap-token-select__dropdown"
             >
@@ -247,13 +216,17 @@ const SwapPage = () => {
             className="swap-token-select__input"
             placeholder="0.0"
             value={amountIn}
-            onChange={(e) => setAmountIn(e.target.value)}
+            onChange={(e) => {
+              setAmountIn(e.target.value)
+              if (swapState.isError || swapState.isSuccessful) dispatch({ type: 'SWAP_RESET' })
+            }}
             step="any"
             min="0"
           />
         </div>
         <div className="swap-balance">
           <span>Balance: {Number(balanceIn).toFixed(6)}</span>
+          {priceRoute?.srcUSD && amountIn && <span className="swap-usd">~${Number(priceRoute.srcUSD).toFixed(2)}</span>}
           <button className="swap-balance__max" onClick={handleMaxClick} type="button">MAX</button>
         </div>
       </div>
@@ -280,6 +253,7 @@ const SwapPage = () => {
                 if (e.target.value === tokenIn) setTokenIn(tokenOut)
                 setTokenOut(e.target.value)
                 setAmountOut('')
+                setPriceRoute(null)
               }}
               className="swap-token-select__dropdown"
             >
@@ -292,6 +266,11 @@ const SwapPage = () => {
             {isQuoting ? 'Loading...' : (amountOut ? Number(amountOut).toFixed(6) : '0.0')}
           </div>
         </div>
+        {priceRoute?.destUSD && amountOut && (
+          <div className="swap-balance">
+            <span className="swap-usd">~${Number(priceRoute.destUSD).toFixed(2)}</span>
+          </div>
+        )}
       </div>
 
       {/* Quote Error */}
@@ -342,7 +321,8 @@ const SwapPage = () => {
           parseFloat(amountIn) <= 0 ||
           swapState.isPending ||
           isQuoting ||
-          !!quoteError
+          !!quoteError ||
+          !priceRoute
         }
       >
         {!isMainnet
@@ -379,7 +359,7 @@ const SwapPage = () => {
 
       {swapState.isError && (
         <div className="swap-status swap-status--error">
-          Swap failed. Please try again.
+          {swapState.errorMessage || 'Swap failed. Please try again.'}
         </div>
       )}
     </div>

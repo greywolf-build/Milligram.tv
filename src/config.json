@@ -49,7 +49,9 @@
       "address": "0x0000000000000000000000000000000000000000"
     },
     "uniswapRouter": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
-    "WETH": "0xC02aaA39b223FE8D0A0e5d4e7A6B57f3e72Eb8de",
+    "swapRouterV3": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+    "quoter": "0xb27308f9F90D607463bb33eA1BeBb41C27CE5AB6",
+    "WETH": "0xC02aaA39b223FE8D0A0e5d4e7A6B57f3180e64b6",
     "explorerURL": "https://etherscan.io/"
   }
 }
