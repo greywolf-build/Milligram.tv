@@ -61,8 +61,7 @@ async function main() {
     mg.address,         // MG token
     mgtv.address,       // MGTV token
     treasury,           // fee account
-    guardian,           // guardian wallet
-    100                 // mgtvBurnRate (tunable)
+    guardian            // guardian wallet
   )
   await vault.deployed()
   console.log(`GoldVault Deployed to: ${vault.address}`)

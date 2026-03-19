@@ -1,22 +1,22 @@
 {
   "11155111": {
     "exchange": {
-      "address": "0xA74cF57bd4f6b5568A775eCec53B6Ab0D948891B"
+      "address": "0x07459C3C04dd86B6e4Dc76B8A7b98CD67e8F6d60"
     },
     "goldVault": {
-      "address": "0x231b88BA9355b47369d2566ed0374181E5f99751"
+      "address": "0xD8e037153a26744f0d9983a629E031f8db5c4c1d"
     },
     "PAXG": {
-      "address": "0xAdc20E0eC5FaD29cDba17CB7eBbE3506E8c5b21b"
+      "address": "0x5b4ae9E0A058D171ce766b250E91b63Ea147aD06"
     },
     "MG": {
-      "address": "0xBA972769D9E9481a69c29f607aEfd3CF31C64f52"
+      "address": "0x2a9C201218dF4ddcF89A447E8fdA2645Cb2d6866"
     },
     "MGTV": {
-      "address": "0xF21bbC12EC8A0412784Cb180023BcD6ddC0D98bE"
+      "address": "0xCb2Eae6E57AcbE3cF5E7a2cAeB3a68889F5D4f0F"
     },
     "USDT": {
-      "address": "0x1cd91a98813100FcF04B8c7E62Aa11A5E0a0C882"
+      "address": "0x8D616766bb4B508C0bd639E6e2Ae0eA2e88dC9D5"
     },
     "ETH": {
       "address": "0x0000000000000000000000000000000000000000"
@@ -28,19 +28,19 @@
 
   "1": {
     "exchange": {
-      "address": ""
+      "address": "0x5a935440764e68925200CD7984C4530b65aa4101"
     },
     "goldVault": {
-      "address": ""
+      "address": "0xbeC771cb728a3dF2ea1FEaC9c25DacDa871bB1a2"
     },
     "PAXG": {
       "address": "0x45804880De22913dAFE09f4980848ECE6EcbAf78"
     },
     "MG": {
-      "address": ""
+      "address": "0x9A5D11BD9C41E9bC77142b47EE037d5Ed5C4C8a9"
     },
     "MGTV": {
-      "address": ""
+      "address": "0x2b8D36296E06aC8EBdD9237CF7666aEc2cBC0107"
     },
     "USDT": {
       "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7"

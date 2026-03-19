@@ -171,6 +171,7 @@ label {
 .navbar__right {
   display: flex;
   align-items: center;
+  margin-top: 1em;
 }
 
 .navbar__logo {
@@ -1367,17 +1368,57 @@ label {
   line-height: 1.4;
 }
 
+/* Deposit / Withdraw toggle */
+.bal-toggle {
+  display: inline-flex;
+  gap: 0;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.bal-toggle__btn {
+  padding: 0.4em 0.9em;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--clr-text-dim);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.bal-toggle__btn--active {
+  color: var(--clr-white);
+  background: var(--clr-gold-dark);
+}
+
+.bal-toggle__btn:hover:not(.bal-toggle__btn--active) {
+  color: var(--clr-white);
+  background: rgba(218, 165, 32, 0.08);
+}
+
+/* Row actions */
 .bal-row__actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   margin-left: auto;
 }
 
+.bal-row__input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
 .bal-row__input {
-  width: 70px;
-  padding: 0.3em 0.4em;
-  font-size: 0.72rem;
+  width: 110px;
+  padding: 0.45em 3.2em 0.45em 0.6em;
+  font-size: 0.78rem;
   font-family: var(--font-mono);
   background: var(--clr-primary);
   border: 1px solid var(--clr-border);
@@ -1392,61 +1433,61 @@ label {
 
 .bal-row__input::placeholder {
   color: var(--clr-text-dim);
+  opacity: 0.5;
 }
 
-.bal-row__btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
+.bal-row__max {
+  position: absolute;
+  right: 4px;
+  padding: 0.15em 0.4em;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--clr-text-dim);
+  background: transparent;
+  border: 1px solid var(--clr-border);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.bal-row__max:hover {
+  color: var(--clr-gold);
+  border-color: var(--clr-gold-dark);
+}
+
+.bal-row__action {
+  padding: 0.45em 1em;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   border: 1px solid var(--clr-border);
   border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
   transition: all 150ms ease;
+  white-space: nowrap;
 }
 
-.bal-row__btn--deposit {
+.bal-row__action--deposit {
   color: var(--clr-green, #2ECC71);
 }
 
-.bal-row__btn--deposit:hover {
+.bal-row__action--deposit:hover {
   border-color: var(--clr-green, #2ECC71);
   background: rgba(46, 204, 113, 0.1);
 }
 
-.bal-row__btn--withdraw {
+.bal-row__action--withdraw {
   color: var(--clr-red, #E84142);
 }
 
-.bal-row__btn--withdraw:hover {
+.bal-row__action--withdraw:hover {
   border-color: var(--clr-red, #E84142);
   background: rgba(232, 65, 66, 0.1);
-}
-
-.bal-row__btn--max {
-  width: auto;
-  height: 22px;
-  padding: 0 0.35em;
-  font-family: var(--font-mono);
-  font-size: 0.5rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--clr-gold-dark);
-  border-color: var(--clr-gold-dark);
-}
-
-.bal-row__btn--max:hover {
-  border-color: var(--clr-gold);
-  color: var(--clr-gold);
-  background: var(--clr-gold-muted);
-}
-
-.bal-row__btn--max-active {
-  background: var(--clr-gold-muted);
-  border-color: var(--clr-gold);
-  color: var(--clr-gold);
 }
 
 /* ------------------------------------------------------ */
@@ -1903,7 +1944,7 @@ table tbody tr:last-child td {
   display: flex;
   flex-direction: column;
   align-items: center;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -1948,6 +1989,7 @@ table tbody tr:last-child td {
   opacity: 1;
   transform: translateY(0);
 }
+
 
 /* ---- SIDE MINI-NAV ---- */
 .land__sidenav {
@@ -2093,7 +2135,7 @@ table tbody tr:last-child td {
 }
 
 .land__brand {
-  width: 300px;
+  width: 600px;
   height: auto;
   margin-top: 4em;
   margin-bottom: 0.5em;
@@ -2396,6 +2438,135 @@ table tbody tr:last-child td {
   .land__duo .land__body { text-align: center; }
 }
 
+/* ---- PAXG SLIDE-IN ---- */
+.land__slide-wrap {
+  overflow: hidden;
+}
+
+.land__slide-content {
+  opacity: 0;
+  transform: translateX(-80%);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.land__slide-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.land__slide-exit {
+  opacity: 0;
+  transform: translateX(80%);
+}
+
+/* ---- WHAT IS PAXG ---- */
+@keyframes paxg-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+.land__paxg {
+  display: flex;
+  align-items: center;
+  gap: 4em;
+  max-width: 860px;
+}
+
+.land__paxg-logo {
+  flex-shrink: 0;
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: paxg-float 5s ease-in-out infinite;
+}
+
+.land__paxg-logo img {
+  width: 80px;
+  height: 80px;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 0 20px rgba(232,184,48,0.3));
+}
+
+.land__paxg-logo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,184,48,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.land__paxg-logo::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  border-top-color: rgba(232,184,48,0.2);
+  border-right-color: rgba(232,184,48,0.06);
+  animation: step-ring-rotate 10s linear infinite;
+  pointer-events: none;
+}
+
+.land__paxg-content {
+  flex: 1;
+}
+
+.land__paxg-content .land__h2 {
+  text-align: left;
+}
+
+.land__paxg-content .land__h2::after {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.land__paxg-content .land__body {
+  text-align: left;
+  margin: 0 0 1.5em;
+}
+
+.land__paxg-facts {
+  display: flex;
+  gap: 2em;
+}
+
+.land__paxg-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+
+.land__paxg-fact strong {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--clr-white);
+  letter-spacing: 0.02em;
+}
+
+.land__paxg-fact span {
+  font-size: 0.6rem;
+  color: var(--clr-neutral);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 700px) {
+  .land__paxg { flex-direction: column; text-align: center; gap: 2em; }
+  .land__paxg-content .land__h2 { text-align: center; }
+  .land__paxg-content .land__h2::after { margin: 0.8em auto 2.5em; }
+  .land__paxg-content .land__body { text-align: center; }
+  .land__paxg-facts { justify-content: center; }
+}
+
 /* ---- HOW IT WORKS (Steps) ---- */
 
 @keyframes step-float {
@@ -2424,45 +2595,98 @@ table tbody tr:last-child td {
   100% { transform: translate(-50%,-50%) rotate(360deg); }
 }
 
-.land__steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2.5em;
+/* ---- HOW IT WORKS CAROUSEL ---- */
+.land__carousel-wrap {
+  position: relative;
+  height: 160vh;
 }
-
-@media (max-width: 700px) {
-  .land__steps { grid-template-columns: 1fr; max-width: 360px; margin: 0 auto; }
+.land__carousel-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2em 3em;
+  overflow: hidden;
+}
+.land__carousel {
+  position: relative;
+  width: 90vw;
+  max-width: 960px;
+  min-height: 280px;
+}
+.land__carousel-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  visibility: hidden;
+}
+.land__carousel-card--active {
+  visibility: visible;
+}
+.land__carousel-dots {
+  display: flex;
+  gap: 0.75em;
+  margin-top: 2em;
+}
+.land__carousel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--clr-gold);
+  background: transparent;
+  transition: width 300ms ease, background 300ms ease, box-shadow 300ms ease;
+}
+.land__carousel-dot--active {
+  width: 24px;
+  background: var(--clr-gold);
+  box-shadow: 0 0 8px rgba(218,165,32,0.4);
 }
 
 .land__step {
-  text-align: center;
-  padding: 2.5em 1.4em 2em;
-  border-radius: 16px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  text-align: left;
+  gap: 3em;
+  padding: 2.5em 4em;
+  border-radius: 24px;
   background: rgba(22,22,22,0.5);
   border: 1px solid rgba(30,30,26,0.6);
-  transition: border-color 400ms ease, background 400ms ease, transform 400ms ease;
+  overflow: hidden;
 }
 
-.land__step:hover {
-  border-color: rgba(218,165,32,0.15);
-  background: rgba(22,22,22,0.8);
-  transform: translateY(-4px);
+@media (max-width: 600px) {
+  .land__step {
+    flex-direction: column;
+    text-align: center;
+    padding: 2.5em 1.8em;
+    gap: 1.5em;
+  }
+  .land__carousel {
+    min-height: 400px;
+  }
 }
 
 /* Step icon container */
 .land__step-icon {
   position: relative;
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 1.4em;
+  width: 140px;
+  height: 140px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .land__step-icon img {
-  width: 52px;
-  height: 52px;
+  width: 90px;
+  height: 90px;
   position: relative;
   z-index: 2;
   transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -2475,8 +2699,8 @@ table tbody tr:last-child td {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 70px;
-  height: 70px;
+  width: 130px;
+  height: 130px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(218,165,32,0.1) 0%, transparent 70%);
   pointer-events: none;
@@ -2490,8 +2714,8 @@ table tbody tr:last-child td {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 76px;
-  height: 76px;
+  width: 135px;
+  height: 135px;
   border-radius: 50%;
   border: 1px solid transparent;
   border-top-color: rgba(218,165,32,0.2);
@@ -2541,53 +2765,41 @@ table tbody tr:last-child td {
   transform: scale(1.1);
 }
 
+.land__step-body {
+  flex: 1;
+  min-width: 0;
+}
+
 .land__step-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  position: absolute;
+  top: 0.25em;
+  right: 0.35em;
   font-family: var(--font-mono);
-  font-size: 0.65rem;
-  font-weight: 500;
-  color: var(--clr-gold);
-  letter-spacing: 0.1em;
-  width: 2.4em;
-  height: 2.4em;
-  border: 1px solid rgba(218,165,32,0.15);
-  border-radius: 50%;
-  margin-bottom: 1em;
+  font-size: 5rem;
+  font-weight: 700;
+  color: rgba(218,165,32,0.08);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  pointer-events: none;
   opacity: 0.7;
 }
 
 .land__step h3 {
   font-family: "Inter", sans-serif;
-  font-size: 0.95rem;
+  font-size: 1.5rem;
   font-weight: 600;
   color: var(--clr-white);
-  margin-bottom: 0.6em;
+  margin-bottom: 0.4em;
   letter-spacing: 0.01em;
 }
 
 .land__step p {
   color: var(--clr-neutral);
-  font-size: 0.82rem;
-  line-height: 1.7;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  max-width: 480px;
 }
 
-/* Connecting line between steps (desktop) */
-@media (min-width: 701px) {
-  .land__steps { position: relative; }
-  .land__step { position: relative; }
-  .land__step:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: 4.5em;
-    right: -1.25em;
-    width: 2.5em;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(218,165,32,0.15), rgba(218,165,32,0.05));
-    pointer-events: none;
-  }
-}
 
 /* ---- PLATFORM CARDS ---- */
 .land__grid {
@@ -2962,23 +3174,141 @@ table tbody tr:last-child td {
 
 /* ---- FOOTER ---- */
 .land__footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5em;
-  padding: 3em 2em 5em;
-  text-align: center;
   position: relative;
   z-index: 1;
+  width: 100%;
+  align-self: stretch;
+  padding: 6em 6em 3em;
+  border-top: 1px solid rgba(218,165,32,0.08);
 }
 
-.land__footer p {
-  font-family: "Playfair Display", serif;
-  font-size: 0.9rem;
-  font-style: italic;
+.land__footer-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 5em;
+  padding-bottom: 4em;
+}
+
+.land__footer-brand {
+  flex: 2;
+  min-width: 0;
+}
+
+.land__footer-logo {
+  width: 160px;
+  margin-bottom: 1.5em;
+  opacity: 0.7;
+}
+
+.land__footer-tagline {
+  font-size: 0.95rem;
+  color: var(--clr-neutral);
+  line-height: 1.8;
+  opacity: 0.6;
+  max-width: 320px;
+}
+
+.land__footer-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+}
+
+.land__footer-col h4 {
+  font-family: "Inter", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
   color: var(--clr-white);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.8em;
+}
+
+.land__footer-col a {
+  color: var(--clr-neutral);
+  font-size: 0.95rem;
+  text-decoration: none;
+  opacity: 0.6;
+  transition: opacity 300ms ease, color 300ms ease;
+}
+
+.land__footer-col a:hover {
+  opacity: 1;
+  color: var(--clr-gold);
+}
+
+.land__footer-icon-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.land__footer-col--logos {
+  flex-direction: row;
+  align-items: center;
+  gap: 2.5em;
+  justify-content: flex-end;
+}
+
+.land__footer-icon-link img {
+  height: 36px;
+  width: auto;
+  opacity: 0.85;
+  transition: opacity 300ms ease;
+}
+
+.land__footer-icon-link:hover img {
+  opacity: 1;
+}
+
+.land__footer-bottom {
+  padding-top: 2.5em;
+  border-top: 1px solid rgba(218,165,32,0.06);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.land__footer-copy {
+  font-size: 0.85rem;
+  color: var(--clr-neutral);
   opacity: 0.7;
   letter-spacing: 0.02em;
+}
+
+.land__footer-credit {
+  font-size: 0.85rem;
+  color: var(--clr-neutral);
+  opacity: 0.7;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.land__footer-credit a {
+  color: var(--clr-gold);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  transition: opacity 300ms ease;
+}
+
+.land__footer-credit a:hover {
+  opacity: 0.8;
+}
+
+.land__footer-credit img {
+  height: 22px;
+  width: auto;
+}
+
+@media (max-width: 700px) {
+  .land__footer { padding: 3.5em 2em 2.5em; }
+  .land__footer-top {
+    flex-direction: column;
+    gap: 2.5em;
+  }
 }
 
 /* ---- RESPONSIVE ---- */

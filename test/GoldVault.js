@@ -14,8 +14,6 @@ describe('GoldVault', () => {
   const MG_PER_PAXG_X10 = 311035
   const fullFeeRate = 3690       // 3.69%
   const discountFeeRate = 369    // 0.369%
-  const mgtvBurnRate = 100
-
   beforeEach(async () => {
     const Token = await ethers.getContractFactory('Token')
     const GoldVault = await ethers.getContractFactory('GoldVault')
@@ -37,8 +35,7 @@ describe('GoldVault', () => {
       mg.address,
       mgtvToken.address,
       feeAccount.address,
-      guardian.address,
-      mgtvBurnRate
+      guardian.address
     )
 
     // Transfer entire MG supply to vault
@@ -71,10 +68,6 @@ describe('GoldVault', () => {
 
     it('tracks correct guardian', async () => {
       expect(await vault.guardian()).to.equal(guardian.address)
-    })
-
-    it('tracks correct MGTV burn rate', async () => {
-      expect(await vault.mgtvBurnRate()).to.equal(mgtvBurnRate)
     })
 
     it('tracks correct fee rates', async () => {
@@ -145,14 +138,15 @@ describe('GoldVault', () => {
         result = await transaction.wait()
       })
 
-      it('charges discount fee and burns MGTV', async () => {
+      it('gives full MG amount and burns MGTV (no treasury fee)', async () => {
         const mgAmount = tokens(1).mul(MG_PER_PAXG_X10).div(10)
-        const feeAmount = mgAmount.mul(discountFeeRate).div(FEE_DENOMINATOR)
-        const mgToUser = mgAmount.sub(feeAmount)
-        const mgtvBurned = mgAmount.mul(mgtvBurnRate).div(FEE_DENOMINATOR)
+        const mgtvBurned = mgAmount.mul(discountFeeRate).div(FEE_DENOMINATOR)
 
-        expect(await mg.balanceOf(user1.address)).to.equal(mgToUser)
-        expect(await mg.balanceOf(feeAccount.address)).to.equal(feeAmount)
+        // User gets full MG — no fee deducted
+        expect(await mg.balanceOf(user1.address)).to.equal(mgAmount)
+
+        // Treasury gets nothing
+        expect(await mg.balanceOf(feeAccount.address)).to.equal(0)
 
         // MGTV burned from user
         expect(await mgtvToken.balanceOf(user1.address)).to.equal(tokens(10000).sub(mgtvBurned))
@@ -166,8 +160,9 @@ describe('GoldVault', () => {
         expect(event).to.not.be.undefined
 
         const mgAmount = tokens(1).mul(MG_PER_PAXG_X10).div(10)
-        const mgtvBurned = mgAmount.mul(mgtvBurnRate).div(FEE_DENOMINATOR)
+        const mgtvBurned = mgAmount.mul(discountFeeRate).div(FEE_DENOMINATOR)
         expect(event.args.mgtvBurned).to.equal(mgtvBurned)
+        expect(event.args.fee).to.equal(0) // no MG fee
       })
     })
 
@@ -252,14 +247,17 @@ describe('GoldVault', () => {
         result = await transaction.wait()
       })
 
-      it('charges discount fee and burns MGTV', async () => {
+      it('gives full PAXG amount and burns MGTV (no treasury fee)', async () => {
         const paxgAmount = redeemMgAmount.mul(10).div(MG_PER_PAXG_X10)
-        const feeAmount = paxgAmount.mul(discountFeeRate).div(FEE_DENOMINATOR)
-        const paxgToUser = paxgAmount.sub(feeAmount)
-        const mgtvBurned = redeemMgAmount.mul(mgtvBurnRate).div(FEE_DENOMINATOR)
+        const mgtvBurned = redeemMgAmount.mul(discountFeeRate).div(FEE_DENOMINATOR)
 
-        expect(await paxg.balanceOf(user1.address)).to.equal(tokens(90).add(paxgToUser))
-        expect(await paxg.balanceOf(feeAccount.address)).to.equal(feeAmount)
+        // User gets full PAXG — no fee deducted
+        expect(await paxg.balanceOf(user1.address)).to.equal(tokens(90).add(paxgAmount))
+
+        // Treasury gets nothing
+        expect(await paxg.balanceOf(feeAccount.address)).to.equal(0)
+
+        // MGTV burned
         expect(await mgtvToken.balanceOf(user1.address)).to.equal(tokens(10000).sub(mgtvBurned))
       })
     })
@@ -311,19 +309,6 @@ describe('GoldVault', () => {
   // ----------------------------------------------------------------
   // GUARDIAN
   // ----------------------------------------------------------------
-  describe('Guardian', () => {
-    it('guardian can set MGTV burn rate', async () => {
-      await vault.connect(guardian).setMgtvBurnRate(200)
-      expect(await vault.mgtvBurnRate()).to.equal(200)
-    })
-
-    it('rejects non-guardian from setting burn rate', async () => {
-      await expect(
-        vault.connect(user1).setMgtvBurnRate(200)
-      ).to.be.revertedWith('Only guardian')
-    })
-  })
-
   // ----------------------------------------------------------------
   // PRECISION TESTS
   // ----------------------------------------------------------------

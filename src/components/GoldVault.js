@@ -65,15 +65,16 @@ const GoldVault = ({ embedded }) => {
   const getEstimate = () => {
     if (!amount || parseFloat(amount) <= 0) return '0'
     const val = parseFloat(amount)
-    const feeRate = useMgtv ? 0.00369 : 0.0369
 
     if (activeTab === 'mint') {
       const mgAmount = val * MG_PER_PAXG
-      const fee = mgAmount * feeRate
+      if (useMgtv) return mgAmount.toFixed(4)
+      const fee = mgAmount * 0.0369
       return (mgAmount - fee).toFixed(4)
     } else {
       const paxgAmount = val / MG_PER_PAXG
-      const fee = paxgAmount * feeRate
+      if (useMgtv) return paxgAmount.toFixed(6)
+      const fee = paxgAmount * 0.0369
       return (paxgAmount - fee).toFixed(6)
     }
   }
@@ -85,19 +86,17 @@ const GoldVault = ({ embedded }) => {
     if (activeTab === 'mint') {
       const mgAmount = val * MG_PER_PAXG
       if (useMgtv) {
-        const fee = mgAmount * 0.00369
-        const burn = mgAmount * 0.001
-        return `${fee.toFixed(4)} MG fee + ${burn.toFixed(4)} MGTV burned`
+        const mgtvBurned = mgAmount * 0.00369
+        return `${mgtvBurned.toFixed(4)} MGTV burn fee`
       }
-      return `${(mgAmount * 0.0369).toFixed(4)} MG fee`
+      return `${(mgAmount * 0.0369).toFixed(4)} MG to treasury`
     } else {
-      const paxgAmount = val / MG_PER_PAXG
       if (useMgtv) {
-        const fee = paxgAmount * 0.00369
-        const burn = val * 0.001
-        return `${fee.toFixed(6)} PAXG fee + ${burn.toFixed(4)} MGTV burned`
+        const mgtvBurned = val * 0.00369
+        return `${mgtvBurned.toFixed(4)} MGTV burn fee`
       }
-      return `${(paxgAmount * 0.0369).toFixed(6)} PAXG fee`
+      const paxgAmount = val / MG_PER_PAXG
+      return `${(paxgAmount * 0.0369).toFixed(6)} PAXG to treasury`
     }
   }
 
@@ -216,7 +215,7 @@ const GoldVault = ({ embedded }) => {
         </div>
 
         <div className="vault-form__fee">
-          <span>Fee ({useMgtv ? '0.369%' : '3.69%'}):</span>
+          <span>{useMgtv ? 'MGTV Burn (0.369%)' : 'Fee (3.69%)'}:</span>
           <span>{getFeeDisplay()}</span>
         </div>
 
@@ -226,7 +225,7 @@ const GoldVault = ({ embedded }) => {
             checked={useMgtv}
             onChange={(e) => setUseMgtv(e.target.checked)}
           />
-          <span>Use MGTV for 10x fee discount</span>
+          <span>Pay with MGTV — no fee, just burn</span>
         </label>
 
         <button

@@ -20,32 +20,26 @@ const tokenMeta = {
   ETH:  { icon: ethIcon,  name: 'Ethereum' }
 }
 
-const TokenRow = ({ symbol, walletBalance, exchangeBalance, token, canTransfer, isEther, provider, exchange, dispatch }) => {
+const TokenRow = ({ symbol, walletBalance, exchangeBalance, token, canTransfer, isEther, provider, exchange, dispatch, mode }) => {
   const [amount, setAmount] = useState('')
-  const [maxMode, setMaxMode] = useState(null)
 
   const meta = tokenMeta[symbol] || { icon: paxgIcon, name: symbol }
+  const isDeposit = mode === 'deposit'
+  const maxVal = isDeposit ? (walletBalance || '0') : (exchangeBalance || '0')
 
-  const handleTransfer = (type) => {
+  const handleTransfer = () => {
     if (!amount) return
     if (isEther) {
-      transferEther(provider, exchange, type, amount, dispatch)
+      transferEther(provider, exchange, isDeposit ? 'Deposit' : 'Withdraw', amount, dispatch)
     } else {
       if (!token) return
-      transferTokens(provider, exchange, type, token, amount, dispatch)
+      transferTokens(provider, exchange, isDeposit ? 'Deposit' : 'Withdraw', token, amount, dispatch)
     }
     setAmount('')
-    setMaxMode(null)
   }
 
-  const handleMax = (type) => {
-    if (type === 'deposit') {
-      setAmount(walletBalance || '0')
-      setMaxMode('deposit')
-    } else {
-      setAmount(exchangeBalance || '0')
-      setMaxMode('withdraw')
-    }
+  const handleMax = () => {
+    setAmount(maxVal)
   }
 
   return (
@@ -64,34 +58,28 @@ const TokenRow = ({ symbol, walletBalance, exchangeBalance, token, canTransfer, 
       </div>
       {canTransfer && (
         <div className="bal-row__actions">
-          <input
-            type="text"
-            placeholder="0.00"
-            value={amount}
-            onChange={(e) => { setAmount(e.target.value); setMaxMode(null) }}
-            className="bal-row__input"
-          />
+          <div className="bal-row__input-wrap">
+            <input
+              type="text"
+              placeholder="0.0000"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="bal-row__input"
+            />
+            <button
+              type="button"
+              className="bal-row__max"
+              onClick={handleMax}
+            >
+              MAX
+            </button>
+          </div>
           <button
-            className={`bal-row__btn bal-row__btn--max ${maxMode === 'deposit' ? 'bal-row__btn--max-active' : ''}`}
+            className={`bal-row__action ${isDeposit ? 'bal-row__action--deposit' : 'bal-row__action--withdraw'}`}
             type="button"
-            onClick={() => handleMax('deposit')}
-            title="Max deposit (wallet balance)"
+            onClick={handleTransfer}
           >
-            <span>MAX</span>
-          </button>
-          <button className="bal-row__btn bal-row__btn--deposit" type="button" onClick={() => handleTransfer('Deposit')} title="Deposit">
-            <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
-          </button>
-          <button
-            className={`bal-row__btn bal-row__btn--max ${maxMode === 'withdraw' ? 'bal-row__btn--max-active' : ''}`}
-            type="button"
-            onClick={() => handleMax('withdraw')}
-            title="Max withdraw (exchange balance)"
-          >
-            <span>MAX</span>
-          </button>
-          <button className="bal-row__btn bal-row__btn--withdraw" type="button" onClick={() => handleTransfer('Withdraw')} title="Withdraw">
-            <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
+            {isDeposit ? 'Deposit' : 'Withdraw'}
           </button>
         </div>
       )}
@@ -110,6 +98,7 @@ const BalancePage = ({ onClose }) => {
 
   const [balances, setBalances] = useState({})
   const [tokenContracts, setTokenContracts] = useState({})
+  const [mode, setMode] = useState('deposit')
 
   useEffect(() => {
     const loadAllBalances = async () => {
@@ -168,6 +157,7 @@ const BalancePage = ({ onClose }) => {
       provider={provider}
       exchange={exchange}
       dispatch={dispatch}
+      mode={mode}
     />
   )
 
@@ -175,7 +165,20 @@ const BalancePage = ({ onClose }) => {
     <div className="balance-page">
       <div className="balance-page__header">
         <h2>Balances</h2>
-        <button className="button--sm" onClick={onClose}>Back to Trading</button>
+        <div className="bal-toggle">
+          <button
+            className={`bal-toggle__btn ${mode === 'deposit' ? 'bal-toggle__btn--active' : ''}`}
+            onClick={() => setMode('deposit')}
+          >
+            Deposit
+          </button>
+          <button
+            className={`bal-toggle__btn ${mode === 'withdraw' ? 'bal-toggle__btn--active' : ''}`}
+            onClick={() => setMode('withdraw')}
+          >
+            Withdraw
+          </button>
+        </div>
       </div>
 
       <div className="bal-groups">
