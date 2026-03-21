@@ -258,6 +258,11 @@ label {
   color: var(--clr-gold);
 }
 
+/* Mobile: greyed-out notice — hidden on desktop */
+.navbar__mobile-notice {
+  display: none;
+}
+
 /* ------------------------------------------------------ */
 /* PROFILE DROPDOWN */
 
@@ -2698,8 +2703,33 @@ table tbody tr:last-child td {
     padding: 2.5em 1.8em;
     gap: 1.5em;
   }
+}
+
+/* On phones: ditch the sticky carousel, stack cards as normal flow */
+@media (max-width: 768px) {
+  .land__carousel-wrap {
+    height: auto;
+  }
+  .land__carousel-sticky {
+    position: relative;
+    height: auto;
+    overflow: visible;
+    padding: 4em 1.5em;
+  }
   .land__carousel {
-    min-height: 400px;
+    position: relative;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2em;
+  }
+  .land__carousel-card {
+    position: relative;
+    visibility: visible;
+  }
+  .land__carousel-dots {
+    display: none;
   }
 }
 
@@ -4451,4 +4481,1139 @@ table tbody tr:last-child td {
 .profile-dropdown__content .swap-container::before,
 .profile-dropdown__content .swap-container::after {
   display: none;
+}
+
+/* ====================================================== */
+/* MOBILE RESPONSIVE                                       */
+/* ====================================================== */
+
+/* ---- HAMBURGER BUTTON (mobile only) ---- */
+.navbar__hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: 1px solid var(--clr-border);
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 6px;
+  z-index: 201;
+  flex-shrink: 0;
+}
+
+.navbar__hamburger span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--clr-text-dim);
+  border-radius: 2px;
+  transition: all 250ms ease;
+}
+
+.navbar__hamburger:hover span {
+  background: var(--clr-gold);
+}
+
+.navbar__hamburger--open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+  background: var(--clr-gold);
+}
+
+.navbar__hamburger--open span:nth-child(2) {
+  opacity: 0;
+}
+
+.navbar__hamburger--open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+  background: var(--clr-gold);
+}
+
+/* Mobile nav backdrop */
+.navbar__backdrop {
+  display: none;
+}
+
+/* ---- TABLET BREAKPOINT (max-width: 768px) ---- */
+@media (max-width: 768px) {
+
+  /* Hamburger visible */
+  .navbar__hamburger {
+    display: flex;
+    order: 2;
+    margin-left: auto;
+    margin-right: 0.5em;
+  }
+
+  /* Nav layout */
+  .navbar {
+    flex-wrap: nowrap;
+    padding: 0.75em 1em;
+    position: relative;
+  }
+
+  .navbar__left {
+    order: 1;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .navbar__logo {
+    width: 180px;
+  }
+
+  /* Nav links — slide-down mobile menu */
+  .navbar__center {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    background: var(--clr-primary);
+    border-bottom: 1px solid var(--clr-border);
+    padding: 0.75em 1em;
+    gap: 4px;
+    z-index: 200;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  .navbar__center--open {
+    display: flex;
+  }
+
+  .navbar__nav-link {
+    width: 100%;
+    text-align: center;
+    padding: 0.65em 1em;
+    font-size: 1rem;
+    border-radius: 8px;
+    margin-left: 0;
+  }
+
+  .navbar__backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    background: rgba(0, 0, 0, 0.3);
+  }
+
+  /* Account button */
+  .navbar__right {
+    order: 3;
+    flex-shrink: 0;
+  }
+
+  .navbar__account-btn {
+    padding: 0.5em 0.75em;
+    font-size: 0.9rem;
+  }
+
+  .navbar__account-btn--desktop {
+    display: none;
+  }
+
+  .navbar__mobile-notice {
+    display: block;
+    position: fixed;
+    bottom: 1.2em;
+    right: 1.2em;
+    padding: 0.6em 1em;
+    background: #DAA520;
+    border: none;
+    border-radius: 8px;
+    color: #1a1a1a;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    z-index: 999;
+    pointer-events: none;
+  }
+
+  .navbar__metamask {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Profile Dropdown — full width on tablet/mobile */
+  .profile-dropdown {
+    width: calc(100vw - 1.5em);
+    max-width: 700px;
+    right: 0.75em;
+    top: 56px;
+  }
+
+  .profile-dropdown__content {
+    padding: 1.5em;
+  }
+
+  .profile-dropdown__menu {
+    flex-wrap: wrap;
+    padding: 0.5em 0.75em;
+    gap: 4px;
+  }
+
+  .profile-dropdown__item {
+    font-size: 0.85rem;
+    padding: 0.6em 0.4em;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  /* Exchange main area */
+  .exchange__main {
+    padding: 1em 1em;
+    padding-top: 6em;
+  }
+
+  /* Chart */
+  .exchange__chart {
+    min-height: 400px;
+    max-height: 500px;
+    margin-top: 2em;
+    padding: 0.75em 0.5em;
+  }
+
+  /* Panel cards */
+  .exchange__chart,
+  .exchange__transactions,
+  .exchange__trades,
+  .exchange__orderbook {
+    padding: 0.75em;
+    margin: 0.35em;
+  }
+
+  .panel-collapse {
+    margin: 0.35em;
+  }
+
+  .panel-collapse__header {
+    padding: 0.75em 1em;
+  }
+
+  /* Tables — horizontal scroll + smaller text */
+  .exchange__orderbook .flex {
+    flex-direction: column;
+  }
+
+  .divider {
+    padding: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--clr-border);
+  }
+
+  table {
+    table-layout: auto;
+  }
+
+  table th {
+    font-size: 0.6rem;
+    padding: 0.4em 0.25em;
+  }
+
+  table td {
+    font-size: 0.7rem;
+    padding: 0.35em 0.25em;
+  }
+
+  /* Footer (exchange) */
+  .exchange__footer {
+    flex-wrap: wrap;
+    gap: 0.4em 0.75em;
+    padding: 0.75em 1em;
+    text-align: center;
+  }
+
+  .exchange__footer--left {
+    order: 3;
+    width: 100%;
+    align-items: center;
+    gap: 0.1em;
+  }
+
+  .exchange__footer--left p {
+    font-size: 0.6rem;
+  }
+
+  .exchange__footer--left small {
+    font-size: 0.5rem;
+  }
+
+  .exchange__footer--center {
+    order: 1;
+    justify-content: center;
+  }
+
+  .exchange__footer--center span,
+  .exchange__footer--center a {
+    font-size: 0.65rem;
+  }
+
+  .exchange__footer-gw {
+    height: 16px;
+  }
+
+  .exchange__footer--right {
+    order: 2;
+    justify-content: center;
+  }
+
+  .exchange__footer--right span,
+  .exchange__footer--right a {
+    font-size: 0.65rem;
+  }
+
+  .exchange__footer--right svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Alert */
+  .alert {
+    width: calc(100vw - 2em);
+    max-width: 320px;
+    right: 1em;
+    bottom: 1em;
+  }
+
+  /* Balance rows — responsive actions */
+  .bal-row {
+    flex-wrap: wrap;
+    gap: 0.35em;
+  }
+
+  .bal-row__actions {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 0.25em;
+  }
+
+  .bal-row__input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+
+  .bal-row__action {
+    padding: 0.4em 0.6em;
+    font-size: 0.65rem;
+  }
+
+  /* Vault container */
+  .vault-container {
+    padding: 1.5em 1.25em 2em;
+  }
+
+  /* Swap container */
+  .swap-container {
+    padding: 1.5em 1.25em 2em;
+  }
+
+  /* Info pages */
+  .info-page__section {
+    padding: 1.25em 1em;
+  }
+
+  .info-page__title {
+    font-size: 1.6rem;
+  }
+
+  .info-page__table-row {
+    grid-template-columns: 80px 1fr 60px;
+    gap: 0.5em;
+    font-size: 0.75rem;
+    padding: 0.5em 0.75em;
+  }
+
+  /* Buy/Sell modal */
+  .buysell-modal__pair {
+    flex-direction: column;
+    gap: 0.5em;
+  }
+
+  .buysell-modal__arrow {
+    transform: rotate(90deg);
+    padding: 0;
+  }
+
+  .buysell-modal__content {
+    padding: 1.25em 1.25em 1.5em;
+  }
+
+  /* Embedded overrides in profile dropdown */
+  .buysell-embedded .buysell-modal__content {
+    padding: 1em 0.25em 0.75em;
+  }
+
+  .buysell-embedded .buysell-modal__content h2 {
+    font-size: 1.2rem;
+  }
+
+  .profile-dropdown__content .orders-page table td,
+  .profile-dropdown__content .orders-page table th {
+    padding: 0.75em 0.35em;
+    font-size: 0.75rem;
+  }
+
+  .profile-dropdown__content .bal-group {
+    padding: 1em;
+  }
+
+  /* Gold Vault — center inside dropdown */
+  .profile-dropdown__content .vault-container {
+    margin: 0 auto;
+  }
+
+  .profile-dropdown__content .vault-header {
+    padding-left: 1em;
+  }
+
+  .profile-dropdown__content .vault-stats {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Landing page — token bar wraps */
+  .land__tokens {
+    flex-wrap: wrap;
+    gap: 1.5em;
+    padding: 3em 1.5em;
+  }
+
+  /* Landing footer columns */
+  .land__footer {
+    padding: 3em 1.5em 2em;
+  }
+
+  .land__footer-top {
+    flex-direction: column;
+    gap: 2em;
+  }
+
+  .land__footer-col--logos {
+    justify-content: flex-start;
+  }
+
+  /* Landing — carousel (handled by the 768px breakpoint above) */
+
+  .land__step {
+    padding: 2em 1.5em;
+    gap: 1.5em;
+  }
+
+  .land__step-icon {
+    width: 100px;
+    height: 100px;
+  }
+
+  .land__step-icon img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .land__step-icon::before {
+    width: 90px;
+    height: 90px;
+  }
+
+  .land__step-icon::after {
+    width: 95px;
+    height: 95px;
+  }
+
+  .land__step h3 {
+    font-size: 1.2rem;
+  }
+
+  .land__step p {
+    font-size: 0.9rem;
+  }
+
+  .land__step-num {
+    font-size: 3.5rem;
+  }
+}
+
+/* ---- PHONE BREAKPOINT (max-width: 480px) ---- */
+@media (max-width: 480px) {
+
+  /* Navbar */
+  .navbar {
+    padding: 0.6em 0.75em;
+  }
+
+  .navbar__logo {
+    width: 140px;
+  }
+
+  .navbar__account-btn {
+    padding: 0.4em 0.5em;
+    font-size: 0.8rem;
+    gap: 0.35em;
+  }
+
+  .navbar__account-btn .identicon {
+    display: none;
+  }
+
+  .navbar__hamburger {
+    width: 32px;
+    height: 32px;
+    padding: 5px;
+  }
+
+  .navbar__hamburger span {
+    width: 16px;
+  }
+
+  /* Profile dropdown — truly full width */
+  .profile-dropdown {
+    width: calc(100vw - 1em);
+    right: 0.5em;
+    top: 50px;
+    border-radius: var(--radius-sm);
+  }
+
+  .profile-dropdown__header {
+    flex-wrap: wrap;
+    gap: 0.5em;
+    padding: 1em;
+  }
+
+  .profile-dropdown__address {
+    font-size: 0.7rem;
+  }
+
+  .profile-dropdown__content {
+    padding: 1em;
+  }
+
+  .profile-dropdown__menu {
+    padding: 0.4em;
+    gap: 2px;
+  }
+
+  .profile-dropdown__item {
+    font-size: 0.72rem;
+    padding: 0.55em 0.25em;
+    gap: 0.3em;
+  }
+
+  .profile-dropdown__item svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Exchange main */
+  .exchange__main {
+    padding: 0.75em 0.5em;
+    padding-top: 5em;
+  }
+
+  /* Chart */
+  .exchange__chart {
+    min-height: 300px;
+    max-height: 400px;
+    margin-top: 1.5em;
+  }
+
+  /* Panels */
+  .exchange__chart,
+  .exchange__transactions,
+  .exchange__trades,
+  .exchange__orderbook {
+    padding: 0.5em;
+    margin: 0.25em;
+  }
+
+  .panel-collapse {
+    margin: 0.25em;
+  }
+
+  /* Tables — very compact */
+  table th {
+    font-size: 0.55rem;
+    letter-spacing: 0.03em;
+  }
+
+  table td {
+    font-size: 0.65rem;
+  }
+
+  /* Footer */
+  .exchange__footer {
+    padding: 1em 0.75em;
+    gap: 0.75em;
+  }
+
+  .exchange__footer--left p {
+    font-size: 0.8rem;
+  }
+
+  .exchange__footer--left small {
+    font-size: 0.6rem;
+  }
+
+  /* Alert */
+  .alert {
+    width: calc(100vw - 1.5em);
+    right: 0.75em;
+    bottom: 0.75em;
+    height: 90px;
+  }
+
+  .alert h1 {
+    font-size: 0.8rem;
+  }
+
+  .alert a {
+    font-size: 0.7rem;
+  }
+
+  /* Balance */
+  .bal-row__col {
+    min-width: 55px;
+  }
+
+  .bal-row__value {
+    font-size: 0.68rem;
+  }
+
+  .bal-row__label {
+    font-size: 0.45rem;
+  }
+
+  .bal-row__input {
+    width: 80px;
+    padding: 0.35em 2.8em 0.35em 0.5em;
+    font-size: 0.7rem;
+  }
+
+  .bal-toggle__btn {
+    padding: 0.35em 0.6em;
+    font-size: 0.6rem;
+  }
+
+  /* Vault */
+  .vault-container {
+    padding: 1.25em 1em 1.75em;
+  }
+
+  .vault-header .vault-emblem {
+    width: 60px;
+    height: 60px;
+  }
+
+  .vault-title {
+    font-size: 1.3rem;
+  }
+
+  .vault-stats {
+    padding: 1em;
+  }
+
+  .vault-stats__row span,
+  .vault-stats__row strong {
+    font-size: 0.78rem;
+  }
+
+  .vault-tabs__btn {
+    font-size: 0.75rem;
+    padding: 0.55em 0.5em;
+  }
+
+  .vault-form__input {
+    font-size: 0.82rem;
+    padding: 0.75em 0.8em;
+  }
+
+  .vault-form__estimate {
+    padding: 0.6em 0.8em;
+  }
+
+  .vault-form__estimate span {
+    font-size: 0.72rem;
+  }
+
+  .vault-form__estimate strong {
+    font-size: 0.82rem;
+  }
+
+  .vault-form__submit {
+    font-size: 0.85rem;
+    padding: 0.85em 1em;
+  }
+
+  /* Swap */
+  .swap-container {
+    padding: 1.25em 1em 1.75em;
+  }
+
+  .swap-token-select {
+    padding: 0.6em 0.75em;
+  }
+
+  .swap-token-select__input {
+    font-size: 0.95rem;
+  }
+
+  .swap-output {
+    font-size: 0.95rem;
+  }
+
+  .swap-details {
+    padding: 0.6em 0.75em;
+  }
+
+  .swap-details__row span,
+  .swap-details__row strong {
+    font-size: 0.7rem;
+  }
+
+  /* Info pages */
+  .info-page__title {
+    font-size: 1.3rem;
+  }
+
+  .info-page__subtitle {
+    font-size: 0.85rem;
+  }
+
+  .info-page__section {
+    padding: 1em 0.75em;
+  }
+
+  .info-page__section h3 {
+    font-size: 1rem;
+  }
+
+  .info-page__section p {
+    font-size: 0.82rem;
+  }
+
+  .info-page__table-row {
+    grid-template-columns: 1fr;
+    gap: 0.25em;
+    padding: 0.5em 0.6em;
+    font-size: 0.72rem;
+  }
+
+  .info-page__detail-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15em;
+    padding: 0.5em 0.75em;
+  }
+
+  .info-page__links {
+    flex-direction: column;
+  }
+
+  .info-page__code {
+    font-size: 0.7rem;
+    padding: 0.75em 0.85em;
+  }
+
+  /* Contact form */
+  .contact-form__input {
+    font-size: 0.82rem;
+    padding: 0.6em 0.75em;
+  }
+
+  /* Buy/Sell modal */
+  .buysell-modal__steps {
+    gap: 1em;
+    padding: 1em 1em 0;
+  }
+
+  .buysell-modal__content {
+    padding: 1em;
+  }
+
+  .buysell-modal__content h2 {
+    font-size: 1rem;
+  }
+
+  /* Modal */
+  .modal {
+    width: 95%;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Landing — hero */
+  .land__hero {
+    padding: 3vh 1em 0;
+  }
+
+  .land__brand {
+    width: 180px;
+    margin-top: 1.5em;
+  }
+
+  .landing__crystal {
+    width: 280px;
+    height: 280px;
+    margin-bottom: -3em;
+  }
+
+  .land__h1 {
+    margin-top: 2.5em;
+    font-size: clamp(1.3rem, 5vw, 1.8rem);
+  }
+
+  .land__tagline {
+    font-size: 0.88rem;
+    margin-bottom: 2em;
+  }
+
+  .land__cta {
+    padding: 0.75em 1.8em;
+    font-size: 0.8rem;
+  }
+
+  /* Stats */
+  .land__stats {
+    padding: 2.5em 0.75em;
+  }
+
+  .land__stat {
+    padding: 1.2em 0.75em;
+  }
+
+  .land__stat strong {
+    font-size: 1.2rem;
+  }
+
+  .land__stat span {
+    font-size: 0.58rem;
+  }
+
+  /* Marquee */
+  .land__marquee-content span {
+    font-size: 0.6rem;
+  }
+
+  /* Sections */
+  .land__section {
+    padding: 3.5em 1em;
+  }
+
+  .land__body {
+    font-size: 0.88rem;
+  }
+
+  /* Carousel — cards already stacked via 768px breakpoint */
+
+  .land__step {
+    flex-direction: column;
+    text-align: center;
+    padding: 2em 1.25em;
+    gap: 1em;
+  }
+
+  .land__step-icon {
+    width: 80px;
+    height: 80px;
+  }
+
+  .land__step-icon img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .land__step h3 {
+    font-size: 1.1rem;
+  }
+
+  .land__step p {
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+
+  .land__step-num {
+    font-size: 2.5rem;
+  }
+
+  /* Showcase (MG & MGTV) */
+  .land__showcase {
+    padding: 4em 1em;
+    gap: 2.5em;
+  }
+
+  .land__showcase-logo {
+    width: 110px;
+    height: 110px;
+  }
+
+  .land__showcase-logo img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .land__showcase-ring {
+    width: 100px;
+    height: 100px;
+  }
+
+  .land__showcase-ring--2 {
+    width: 120px;
+    height: 120px;
+  }
+
+  .land__showcase-name {
+    font-size: 1.3rem;
+  }
+
+  .land__showcase-desc {
+    font-size: 0.8rem;
+  }
+
+  /* Cards */
+  .land__card {
+    padding: 1.5em 1.2em;
+  }
+
+  /* Token bar */
+  .land__tokens {
+    gap: 1em;
+    padding: 2.5em 1em;
+  }
+
+  .land__token-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .land__token-icon img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .land__token strong {
+    font-size: 0.68rem;
+  }
+
+  .land__token span {
+    font-size: 0.55rem;
+  }
+
+  /* PAXG section */
+  .land__paxg-logo {
+    width: 90px;
+    height: 90px;
+  }
+
+  .land__paxg-logo img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .land__paxg-facts {
+    flex-wrap: wrap;
+    gap: 1em;
+    justify-content: center;
+  }
+
+  /* Footer (landing) */
+  .land__footer {
+    padding: 2.5em 1em 1.5em;
+  }
+
+  .land__footer-top {
+    gap: 1.5em;
+  }
+
+  .land__footer-logo {
+    width: 120px;
+  }
+
+  .land__footer-tagline {
+    font-size: 0.85rem;
+  }
+
+  .land__footer-col h4 {
+    font-size: 0.78rem;
+    margin-bottom: 0.5em;
+  }
+
+  .land__footer-col a {
+    font-size: 0.85rem;
+  }
+
+  .land__footer-col--logos {
+    gap: 1.5em;
+  }
+
+  .land__footer-icon-link img {
+    height: 28px;
+  }
+
+  .land__footer-copy,
+  .land__footer-credit {
+    font-size: 0.75rem;
+  }
+
+  .land__footer-bottom {
+    flex-direction: column;
+    gap: 0.75em;
+    text-align: center;
+  }
+}
+
+/* ---- VERY SMALL PHONES (max-width: 360px) ---- */
+@media (max-width: 360px) {
+
+  .navbar__logo {
+    width: 110px;
+  }
+
+  .navbar__account-btn {
+    font-size: 0.72rem;
+    padding: 0.35em 0.4em;
+  }
+
+  .profile-dropdown__item {
+    font-size: 0.65rem;
+    gap: 0.2em;
+  }
+
+  .profile-dropdown__item svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .exchange__main {
+    padding: 0.5em 0.35em;
+    padding-top: 4.5em;
+  }
+
+  .exchange__chart {
+    min-height: 250px;
+  }
+
+  .land__brand {
+    width: 150px;
+  }
+
+  .landing__crystal {
+    width: 220px;
+    height: 220px;
+  }
+
+  .land__h1 {
+    font-size: 1.2rem;
+  }
+
+  .info-page__title {
+    font-size: 1.1rem;
+  }
+
+  .vault-title {
+    font-size: 1.1rem;
+  }
+}
+
+/* ---- TOUCH DEVICE IMPROVEMENTS ---- */
+@media (hover: none) and (pointer: coarse) {
+  /* Larger touch targets */
+  .navbar__nav-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .panel-collapse__header {
+    min-height: 44px;
+  }
+
+  .vault-tabs__btn {
+    min-height: 44px;
+  }
+
+  .profile-dropdown__item {
+    min-height: 44px;
+  }
+
+  .bal-row__action {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bal-row__max {
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Disable hover-only animations on touch */
+  .land__card:hover {
+    transform: none;
+  }
+
+  .land__token:hover {
+    transform: none;
+  }
+}
+
+/* ---- LANDSCAPE PHONE ---- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .land__hero {
+    padding-top: 2vh;
+  }
+
+  .land__brand {
+    margin-top: 1em;
+  }
+
+  .landing__crystal {
+    width: 200px;
+    height: 200px;
+    margin-bottom: -2em;
+  }
+
+  .land__h1 {
+    margin-top: 1.5em;
+  }
+
+  .land__carousel-wrap {
+    height: 200vh;
+  }
+
+  .exchange__main {
+    padding-top: 4em;
+  }
+
+  .exchange__chart {
+    min-height: 250px;
+    max-height: 350px;
+  }
+}
+
+/* ---- SAFE AREA INSETS (notch/dynamic island) ---- */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .navbar {
+    padding-left: max(1em, env(safe-area-inset-left));
+    padding-right: max(1em, env(safe-area-inset-right));
+  }
+
+  .exchange__footer {
+    padding-bottom: max(1.25em, env(safe-area-inset-bottom));
+  }
+
+  .land__footer {
+    padding-bottom: max(3em, calc(1.5em + env(safe-area-inset-bottom)));
+  }
+
+  .alert {
+    bottom: max(1em, env(safe-area-inset-bottom));
+  }
 }

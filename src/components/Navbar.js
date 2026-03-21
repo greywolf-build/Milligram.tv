@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import Blockies from 'react-blockies'
 import milligramLogo from '../assets/milligram.svg'
@@ -8,9 +9,15 @@ const Navbar = ({ onMenuClick, activePage, onPageChange }) => {
   const dispatch = useDispatch()
   const provider = useSelector(state => state.provider.connection)
   const account = useSelector(state => state.provider.account)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
   const connectHandler = async () => {
     await loadAccount(provider, dispatch)
+  }
+
+  const handlePageChange = (page) => {
+    onPageChange(page)
+    setMobileNavOpen(false)
   }
 
   return (
@@ -20,14 +27,28 @@ const Navbar = ({ onMenuClick, activePage, onPageChange }) => {
           <img src={milligramLogo} className="navbar__logo" alt="milligram.tv logo" />
         </div>
 
-        <div className='navbar__center'>
-          <button className={`navbar__nav-link${activePage === 'dex' ? ' navbar__nav-link--active' : ''}`} onClick={() => onPageChange('dex')}>DEX</button>
-          <button className={`navbar__nav-link${activePage === 'instructions' ? ' navbar__nav-link--active' : ''}`} onClick={() => onPageChange('instructions')}>Instructions</button>
-          <button className={`navbar__nav-link${activePage === 'docs' ? ' navbar__nav-link--active' : ''}`} onClick={() => onPageChange('docs')}>Docs</button>
-          <button className={`navbar__nav-link${activePage === 'about' ? ' navbar__nav-link--active' : ''}`} onClick={() => onPageChange('about')}>About</button>
-          <button className={`navbar__nav-link${activePage === 'contact' ? ' navbar__nav-link--active' : ''}`} onClick={() => onPageChange('contact')}>Contact</button>
-          <button className={`navbar__nav-link${activePage === 'whitepaper' ? ' navbar__nav-link--active' : ''}`} onClick={() => onPageChange('whitepaper')}>Whitepaper</button>
+        {/* Hamburger button — mobile only */}
+        <button
+          className={`navbar__hamburger${mobileNavOpen ? ' navbar__hamburger--open' : ''}`}
+          onClick={() => setMobileNavOpen(!mobileNavOpen)}
+          aria-label="Toggle navigation"
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+
+        <div className={`navbar__center${mobileNavOpen ? ' navbar__center--open' : ''}`}>
+          <button className={`navbar__nav-link${activePage === 'dex' ? ' navbar__nav-link--active' : ''}`} onClick={() => handlePageChange('dex')}>DEX</button>
+          <button className={`navbar__nav-link${activePage === 'instructions' ? ' navbar__nav-link--active' : ''}`} onClick={() => handlePageChange('instructions')}>Instructions</button>
+          <button className={`navbar__nav-link${activePage === 'docs' ? ' navbar__nav-link--active' : ''}`} onClick={() => handlePageChange('docs')}>Docs</button>
+          <button className={`navbar__nav-link${activePage === 'about' ? ' navbar__nav-link--active' : ''}`} onClick={() => handlePageChange('about')}>About</button>
+          <button className={`navbar__nav-link${activePage === 'contact' ? ' navbar__nav-link--active' : ''}`} onClick={() => handlePageChange('contact')}>Contact</button>
+          <button className={`navbar__nav-link${activePage === 'whitepaper' ? ' navbar__nav-link--active' : ''}`} onClick={() => handlePageChange('whitepaper')}>Whitepaper</button>
         </div>
+
+        {/* Backdrop for mobile nav */}
+        {mobileNavOpen && <div className="navbar__backdrop" onClick={() => setMobileNavOpen(false)} />}
 
         <div className='navbar__right'>
           {account ? (
@@ -47,13 +68,19 @@ const Navbar = ({ onMenuClick, activePage, onPageChange }) => {
               </svg>
             </button>
           ) : (
-            <button className='navbar__account-btn' onClick={connectHandler}>
+            <button className='navbar__account-btn navbar__account-btn--desktop' onClick={connectHandler}>
               <img src={metamaskLogo} alt="MetaMask" className="navbar__metamask" />
               Connect
             </button>
           )}
         </div>
       </nav>
+
+      {!account && (
+        <div className='navbar__mobile-notice' aria-disabled="true">
+          Please log in through desktop
+        </div>
+      )}
     </header>
   )
 }

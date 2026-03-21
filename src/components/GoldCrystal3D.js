@@ -7,8 +7,10 @@ import modelPath from '../assets/skull.glb'
 
 const mouse = new THREE.Vector2(0, 0)
 
+const DRACO_CDN = 'https://www.gstatic.com/draco/versioned/decoders/1.5.6/'
+
 const GoldModel = () => {
-  const { scene } = useGLTF(modelPath)
+  const { scene } = useGLTF(modelPath, DRACO_CDN)
   const meshRef = useRef()
   const targetRotation = useRef({ x: 0, y: 0 })
   const { gl } = useThree()
